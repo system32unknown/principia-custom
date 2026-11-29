@@ -125,7 +125,6 @@ public class PrincipiaBackend
 
     public static native String getLevelPage();
     public static native int getMaxLevelVersion();
-    public static native String getCurrentCommunityUrl();
 
     public static native String getResources();
     public static native String getFactoryResources();
