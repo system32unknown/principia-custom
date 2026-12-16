@@ -5123,6 +5123,7 @@ static bool just_paused = false;
 
 void game::do_pause() {
     W->save_cache(W->level_id_type, W->level.local_id);
+    G->render_controls = false;
 
     if (!settings["touch_controls"]->v.b)
         SDL_SetWindowMouseGrab((SDL_Window*)_tms._window, false);
@@ -6688,7 +6689,7 @@ void game::create_level(int type, bool empty, bool play) {
     W->begin();
 
     if (!empty && play) {
-        sprintf(W->level.name, "Random Adventure");
+        snprintf(W->level.name, sizeof(W->level.name), "Random Adventure");
         W->level.name_len = strlen("Random Adventure");
     }
 }

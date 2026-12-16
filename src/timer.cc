@@ -50,9 +50,9 @@ void timer::write_quickinfo(char *out) {
     float ms = (float)(this->properties[0].v.i % 1000);
     float cool_time = s + (ms / 1000.f);
     if (this->properties[1].v.i8 > 0)
-        sprintf(out, "%s (%gs, %d ticks)", this->get_name(), cool_time, this->properties[1].v.i8);
+        snprintf(out, 256, "%s (%gs, %d ticks)", this->get_name(), cool_time, this->properties[1].v.i8);
     else
-        sprintf(out, "%s (%gs)", this->get_name(), cool_time);
+        snprintf(out, 256, "%s (%gs)", this->get_name(), cool_time);
 }
 
 void timer::on_pause() {
@@ -130,8 +130,14 @@ edevice *timer::solve_electronics() {
 
     stop  = (bool)((int)roundf(this->s_in[1].get_value()));
 
+    bool was_started = this->started;
     if (start) this->started = true;
     if (stop)  this->started = false;
+
+    if (this->started && !was_started && this->properties[2].v.i) {
+        // Ignore system time elapsed while timer was stopped
+        this->refresh_time();
+    }
 
     return 0;
 }

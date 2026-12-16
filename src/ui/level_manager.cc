@@ -24,7 +24,6 @@ namespace UiLevelManager {
                 return 0;
 
             // Dealloc current data
-            level_metadata->info.~lvlinfo();
             delete level_metadata;
         }
 
@@ -120,6 +119,7 @@ namespace UiLevelManager {
                         (std::to_string(level->id).find(search_query) != std::string::npos)
                     )) {
                         // Just skip levels we don't like
+                        prev_level = level;
                         level = level->next;
                         continue;
                     }
@@ -127,6 +127,7 @@ namespace UiLevelManager {
                     num_levels++;
                     if (num_levels > 5000) {
                         skipped_levels++;
+                        prev_level = level;
                         level = level->next;
                         continue;
                     }
