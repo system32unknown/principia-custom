@@ -45,10 +45,11 @@ namespace UiSettings {
         "jail_cursor",
         "rc_lock_cursor",
         "widget_control_sensitivity",
+        "border_scroll_enabled",
+        "border_scroll_speed",
         //INTERFACE
         "uiscale",
         "window_fullscreen",
-        "window_resizable",
         "autosave_screensize",
         "score_automatically_submit",
         "score_ask_before_submitting",
@@ -216,8 +217,14 @@ namespace UiSettings {
         }
         ImGui::SetItemTooltip("Adds a subtle glow effect to bright objects");
 
+        if (_tms.use_gles)
+            ImGui::BeginDisabled(true);
+
         ImGui::Checkbox("Gamma correction", (bool*) &local_settings["gamma_correct"]->v.b);
         ImGui::SetItemTooltip("Adjusts the brightness and contrast to ensure accurate color representation");
+
+        if (_tms.use_gles)
+            ImGui::EndDisabled();
 
         ImGui::Checkbox("Enable V-Sync", (bool*) &local_settings["vsync"]->v.b);
         ImGui::SetItemTooltip("Helps eliminate screen tearing by limiting the refresh rate.\nMay introduce a slight input delay.");
@@ -249,10 +256,16 @@ namespace UiSettings {
         ImGui::Checkbox("Enable touch controls", (bool*) &local_settings["touch_controls"]->v.b);
         ImGui::SetItemTooltip("Enable touchscreen controls and other touch-related behaviour.");
 
+        if (local_settings["touch_controls"]->v.b)
+            ImGui::BeginDisabled(true);
+
         bool alternate_controls = local_settings["control_type"]->v.i == 0;
         ImGui::Checkbox("Alternate keyboard-only adventure controls", &alternate_controls);
         local_settings["control_type"]->v.i = alternate_controls ? 0 : 1;
         ImGui::SetItemTooltip("Alternate keyboard-only adventure controls. Arrow keys to move and aim, Ctrl to attack, PgUp/PgDown to change layers.");
+
+        if (local_settings["touch_controls"]->v.b)
+            ImGui::EndDisabled();
 
         ImGui::SeparatorText("Camera");
 
@@ -283,15 +296,14 @@ namespace UiSettings {
         ImGui::TextUnformatted("UI Scale (requires restart)");
         ImGui::SliderFloat("###uiScale", &local_settings["uiscale"]->v.f, 0.5, 2., "%.1f", ImGuiSliderFlags_AlwaysClamp);
 
+#ifndef SDL_PLATFORM_ANDROID
         ImGui::SeparatorText("Windowing");
 
         ImGui::Checkbox("Fullscreen mode", (bool*) &local_settings["window_fullscreen"]->v.b);
 
-        ImGui::Checkbox("Resizable window (BETA)", (bool*) &local_settings["window_resizable"]->v.b);
-        ImGui::SetItemTooltip("Allow the window to be resized.\n\nNOTE: Principia does not support resizing while in-game.\nThings will break.");
-
         ImGui::Checkbox("Autosave screen size", (bool*) &local_settings["autosave_screensize"]->v.b);
         ImGui::SetItemTooltip("Automatically save the current screen size when the window is resized, for next time the game is launched.");
+#endif
 
         ImGui::SeparatorText("Highscores");
 
@@ -327,6 +339,15 @@ namespace UiSettings {
             ImGuiSliderFlags_AlwaysClamp);
 
         ImGui::Checkbox("Smooth menu scrolling", (bool*) &local_settings["smooth_menu"]->v.b);
+
+        ImGui::SeparatorText("Border scroll");
+
+        ImGui::Checkbox("Enable border scroll", (bool*) &local_settings["border_scroll_enabled"]->v.b);
+        ImGui::SetItemTooltip("Enable scrolling when a dragged object is near the edge of the screen.");
+
+        ImGui::TextUnformatted("Border scroll speed");
+        ImGui::SliderFloat("###Border-scroll-speed", (float*)&local_settings["border_scroll_speed"]->v.f, 0.5, 1.5, "%.1f",
+            ImGuiSliderFlags_AlwaysClamp);
     }
 
     void misc_tab() {
@@ -361,10 +382,10 @@ namespace UiSettings {
         ImGuiViewport *viewport = ImGui::GetMainViewport();
         ImGui::SetNextWindowSize(
             ImVec2(
-                0,
+                UI(360.f),
                 std::min(viewport->WorkSize.y * 0.98f, UI(510) + footer_height)),
             ImGuiCond_Always);
-        if (ImGui::BeginPopupModal("Settings", is_saving ? NULL : REF_TRUE, MODAL_FLAGS)) {
+        if (ImGui::BeginPopupModal("Settings", is_saving ? NULL : REF_TRUE, MODAL_FLAGS | ImGuiWindowFlags_NoScrollbar)) {
             ImGui_CloseOnTapout();
 
             if ((if_done == IfDone::Exit) && !is_saving) {
@@ -376,7 +397,7 @@ namespace UiSettings {
                 read_settings();
             }
 
-            ImGui::BeginChild("##settings", ImVec2(0, -footer_height), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX);
+            ImGui::BeginChild("##settings", ImVec2(0, -footer_height), false);
 
             if (ImGui::BeginTabBar("###settings-tabbbar")) {
                 if (begin_scrolling_tab("Graphics", "###graphics-tab", "Configure graphics and display settings")) {

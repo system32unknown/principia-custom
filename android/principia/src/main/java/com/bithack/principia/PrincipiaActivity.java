@@ -2,8 +2,6 @@ package com.bithack.principia;
 
 import com.bithack.principia.shared.ConfirmDialog;
 import com.bithack.principia.shared.ConfirmDialog.OnOptionSelectedListener;
-import com.bithack.principia.shared.FactoryDialog;
-import com.bithack.principia.shared.ImportDialog;
 import com.bithack.principia.shared.Level;
 import com.bithack.principia.shared.LevelDialog;
 import com.bithack.principia.shared.LoginDialog;
@@ -11,10 +9,7 @@ import com.bithack.principia.shared.OpenDialog;
 import com.bithack.principia.shared.PromptSettingsDialog;
 import com.bithack.principia.shared.PublishDialog;
 import com.bithack.principia.shared.RegisterDialog;
-import com.bithack.principia.shared.RobotDialog;
 import com.bithack.principia.shared.ScriptDialog;
-import com.bithack.principia.shared.SettingsDialog;
-import com.bithack.principia.shared.StickyDialog;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -48,46 +43,26 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
     public static int num_dialogs = 0;
 
     static Toast last_toast = null;
-    private static SettingsDialog settings_dialog;
 
     public static final int LEVEL_LOCAL   = 0;
     public static final int LEVEL_DB      = 1;
     public static final int LEVEL_MAIN    = 2;
-    public static final int LEVEL_SYS     = 3;
-    public static final int LEVEL_PARTIAL = 4;
-
-    public static final int LEVEL_LOCAL_STATE = 100;
-    public static final int LEVEL_DB_STATE    = 101;
-    public static final int LEVEL_MAIN_STATE  = 102;
 
     public static final int ACTION_OPEN = 1;
-    public static final int ACTION_STICKY = 6;
     public static final int ACTION_LOGIN =  7;
     public static final int ACTION_PUBLISH = 11;
     public static final int ACTION_UPGRADE_LEVEL = 16;
-    public static final int ACTION_SET_STICKY_TEXT = 18;
-    public static final int ACTION_IMPORT_OBJECT = 19;
-    public static final int ACTION_EXPORT_OBJECT = 20;
     public static final int ACTION_HIGHLIGHT_SELECTED = 28;
     public static final int ACTION_DELETE_LEVEL = 34;
-    public static final int ACTION_DELETE_PARTIAL = 35;
     public static final int ACTION_SET_LEVEL_TYPE = 36;
     public static final int ACTION_ENTITY_MODIFIED = 38;
     public static final int ACTION_AUTOSAVE = 49;
 
     public static final int DIALOG_OPEN             = 103;
     public static final int DIALOG_NEW_LEVEL        = 104;
-    public static final int DIALOG_STICKY           = 109;
-    public static final int DIALOG_OPEN_OBJECT      = 113;
-    public static final int DIALOG_EXPORT           = 114;
-    public static final int DIALOG_ROBOT            = 116;
-    public static final int DIALOG_MULTIEMITTER     = 117;
-    public static final int DIALOG_SETTINGS         = 121;
     public static final int DIALOG_LEVEL_PROPERTIES = 123;
     public static final int DIALOG_PROMPT_SETTINGS  = 129;
     public static final int DIALOG_LUASCRIPT        = 141;
-    public static final int DIALOG_FACTORY          = 149;
-    public static final int DIALOG_OPEN_STATE       = 156;
     public static final int DIALOG_PUBLISH          = 300;
     public static final int DIALOG_LOGIN            = 301;
     public static final int DIALOG_REGISTER         = 303;
@@ -140,20 +115,9 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
         mSingleton.webman.open_url(url);
     }
 
-    public static boolean is_cool = false;
-
     public static void open_dialog(final int num) {
-        open_dialog(num, false);
-    }
-
-    public static void open_dialog(final int num, final boolean is_cool) {
-        PrincipiaActivity.is_cool = is_cool;
-
         SDLActivity.mSingleton.runOnUiThread(() -> {
             try {SDLActivity.mSingleton.removeDialog(DIALOG_OPEN);} catch(Exception ignored){}
-            try {SDLActivity.mSingleton.removeDialog(DIALOG_OPEN_STATE);} catch(Exception ignored){}
-            try {SDLActivity.mSingleton.removeDialog(DIALOG_MULTIEMITTER);} catch(Exception ignored){}
-            try {SDLActivity.mSingleton.removeDialog(DIALOG_OPEN_OBJECT);} catch(Exception ignored){}
             SDLActivity.mSingleton.showDialog(num);
         });
     }
@@ -179,21 +143,10 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
 
         switch (num) {
 
-        case DIALOG_SETTINGS:
-            if (settings_dialog == null)
-                d = (settings_dialog = new SettingsDialog()).get_dialog();
-            break;
-
-        case DIALOG_OPEN:               d = (new OpenDialog(false)).get_dialog(); break;
+        case DIALOG_OPEN:               d = (new OpenDialog()).get_dialog(); break;
         case DIALOG_LEVEL_PROPERTIES:   d = LevelDialog.get_dialog(); break;
-        case DIALOG_STICKY:             d = StickyDialog.get_dialog(); break;
-        case DIALOG_ROBOT:              d = RobotDialog.get_dialog(); break;
-        case DIALOG_MULTIEMITTER:       d = (new ImportDialog(true)).get_dialog(); break;
-        case DIALOG_OPEN_OBJECT:        d = (new ImportDialog(false)).get_dialog(); break;
         case DIALOG_PROMPT_SETTINGS:    d = PromptSettingsDialog.get_dialog(); break;
         case DIALOG_LUASCRIPT:          d = ScriptDialog.get_dialog(); break;
-        case DIALOG_FACTORY:            d = FactoryDialog.get_dialog(); break;
-        case DIALOG_OPEN_STATE:         d = (new OpenDialog(true)).get_dialog(); break;
 
         case DIALOG_PUBLISH:            d = PublishDialog.get_dialog(); break;
         case DIALOG_LOGIN:              d = LoginDialog.get_dialog(); break;
@@ -259,28 +212,6 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
 
                     return false;
                 });
-        } else if (v == ImportDialog.lv) {
-            AdapterContextMenuInfo aInfo = (AdapterContextMenuInfo) menuInfo;
-
-            final Level level = ImportDialog.list_adapter.getItem(aInfo.position);
-
-            menu.setHeaderTitle("Options for " + level.get_name());
-            menu.add(1, 1, 1, "Delete")
-                .setOnMenuItemClickListener(item -> {
-                    new ConfirmDialog()
-                    .set_listener(new OnOptionSelectedListener() {
-                        @Override
-                        public void onOptionSelected(int option) {
-                            if (option == ConfirmDialog.OPTION_YES) {
-                                PrincipiaBackend.addActionAsInt(ACTION_DELETE_PARTIAL, level.get_id());
-                                ImportDialog.list_adapter.remove(level);
-                            }
-                        }
-                    })
-                    .run("Are you sure you want to delete this object?");
-
-                    return false;
-                });
         }
 
         /* For the details option:
@@ -294,17 +225,9 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
     public void onPrepareDialog(int d, Dialog dialog, Bundle bundle)
     {
         switch (d) {
-            case DIALOG_SETTINGS:
-                if (settings_dialog != null)
-                    settings_dialog.load();
-                break;
-
             case DIALOG_LEVEL_PROPERTIES:   LevelDialog.prepare(dialog); break;
-            case DIALOG_ROBOT:              RobotDialog.prepare(dialog); break;
-            case DIALOG_STICKY:             StickyDialog.prepare(dialog); break;
             case DIALOG_PROMPT_SETTINGS:    PromptSettingsDialog.prepare(dialog); break;
             case DIALOG_LUASCRIPT:          ScriptDialog.prepare(dialog); break;
-            case DIALOG_FACTORY:            FactoryDialog.prepare(dialog); break;
             case DIALOG_PUBLISH:            PublishDialog.prepare(dialog); break;
             case DIALOG_LOGIN:              LoginDialog.prepare(dialog); break;
         }
@@ -316,9 +239,6 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
             case DIALOG_REGISTER:
             case DIALOG_PROMPT_SETTINGS:
             case DIALOG_OPEN:
-            case DIALOG_OPEN_STATE:
-            case DIALOG_OPEN_OBJECT:
-            case DIALOG_MULTIEMITTER:
                 break;
 
             default: dialog.setOnShowListener(this); break;

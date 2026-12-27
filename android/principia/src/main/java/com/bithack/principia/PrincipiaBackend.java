@@ -1,7 +1,5 @@
 package com.bithack.principia;
 
-import com.bithack.principia.shared.Settings;
-
 public class PrincipiaBackend
 {
     public static native int getLevelVersion();
@@ -14,35 +12,9 @@ public class PrincipiaBackend
 
     public static native String getPropertyString(int property_index);
     public static native void setPropertyInt(int property_index, long value);
-    public static native void setPropertyInt8(int property_index, int value);
     public static native void setPropertyString(int property_index, String value);
     public static native String getAvailableBgs();
 
-    public static native void setSettings(
-            boolean enable_shadows,
-            boolean enable_ao,
-            int shadow_quality,
-            int shadow_map_resx,
-            int shadow_map_resy,
-            int ao_map_res,
-            float uiscale,
-            float cam_speed,
-            float zoom_speed,
-            boolean smooth_cam,
-            boolean smooth_zoom,
-            boolean border_scroll_enabled,
-            float border_scroll_speed,
-            boolean display_object_ids,
-            boolean display_grapher_value,
-            boolean display_wireless_frequency,
-            boolean disable_overloader,
-            float volume,
-            boolean muted,
-            boolean hide_tips,
-            boolean sandbox_back_dna,
-            int display_fps
-                );
-    public static native Settings getSettings();
     public static native boolean getSettingBool(String setting_name);
     public static native void setSetting(String setting_name, boolean value);
     public static native void focusGL(boolean f);
@@ -85,17 +57,6 @@ public class PrincipiaBackend
 
     public static native String getLevels(int level_type);
 
-    public static native String getStickyText();
-    public static native boolean getStickyCenterHoriz();
-    public static native boolean getStickyCenterVert();
-    public static native int getStickySize();
-    public static native void setStickyStuff(String text, boolean center_horiz, boolean center_vert, int size);
-
-    public static native int getRobotState();
-    public static native boolean getRobotRoam();
-    public static native int getRobotDir();
-    public static native void setRobotStuff(int state, int faction, boolean roam, int dir);
-
     public static native void setLevelName(String name);
     public static native void setLevelDescription(String descr);
     public static native boolean isPaused();
@@ -110,28 +71,5 @@ public class PrincipiaBackend
 
     public static native int getMaxLevelVersion();
 
-    public static native String getResources();
-    public static native String getFactoryResources();
-    public static native String getRecipes();
-    public static native int getFactoryNumExtraProperties();
-    public static native void setMultiemitterObject(long get_id);
-    public static native void setImportObject(long get_id);
-
-    public static native String getRobotData();
-    public static native String getRobotEquipment();
-    public static native String getEquipmentsHeadEquipment();
-    public static native String getEquipmentsHead();
-    public static native String getEquipmentsBackEquipment();
-    public static native String getEquipmentsFrontEquipment();
-    public static native String getEquipmentsFeet();
-    public static native String getEquipmentsBoltSet();
-    public static native String getEquipmentsWeapons();
-    public static native String getEquipmentsTools();
-    public static native String getCompatibleCircuits();
-
     public static native void fixed();
-
-    public static native void openState(int level_type, int level_id, int save_id, boolean from_menu);
-
-    public static native void openDialog(int dialog_id);
 }
