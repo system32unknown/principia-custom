@@ -1,13 +1,6 @@
 package com.bithack.principia;
 
-import com.bithack.principia.shared.ConfirmDialog;
-import com.bithack.principia.shared.ConfirmDialog.OnOptionSelectedListener;
-import com.bithack.principia.shared.Level;
-import com.bithack.principia.shared.LevelDialog;
 import com.bithack.principia.shared.LoginDialog;
-import com.bithack.principia.shared.OpenDialog;
-import com.bithack.principia.shared.PromptSettingsDialog;
-import com.bithack.principia.shared.PublishDialog;
 import com.bithack.principia.shared.RegisterDialog;
 import com.bithack.principia.shared.ScriptDialog;
 
@@ -21,17 +14,6 @@ import android.view.WindowManager;
 import android.widget.Toast;
 
 import java.util.ArrayList;
-
-import android.app.*;
-import android.content.*;
-import android.view.*;
-import android.view.ContextMenu.ContextMenuInfo;
-import android.widget.AdapterView.AdapterContextMenuInfo;
-import android.os.*;
-import android.graphics.*;
-import android.media.*;
-import android.hardware.*;
-import android.widget.ArrayAdapter;
 
 import org.libsdl.app.SDLActivity;
 
@@ -48,22 +30,11 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
     public static final int LEVEL_DB      = 1;
     public static final int LEVEL_MAIN    = 2;
 
-    public static final int ACTION_OPEN = 1;
-    public static final int ACTION_LOGIN =  7;
-    public static final int ACTION_PUBLISH = 11;
-    public static final int ACTION_UPGRADE_LEVEL = 16;
     public static final int ACTION_HIGHLIGHT_SELECTED = 28;
-    public static final int ACTION_DELETE_LEVEL = 34;
-    public static final int ACTION_SET_LEVEL_TYPE = 36;
     public static final int ACTION_ENTITY_MODIFIED = 38;
     public static final int ACTION_AUTOSAVE = 49;
 
-    public static final int DIALOG_OPEN             = 103;
-    public static final int DIALOG_NEW_LEVEL        = 104;
-    public static final int DIALOG_LEVEL_PROPERTIES = 123;
-    public static final int DIALOG_PROMPT_SETTINGS  = 129;
     public static final int DIALOG_LUASCRIPT        = 141;
-    public static final int DIALOG_PUBLISH          = 300;
     public static final int DIALOG_LOGIN            = 301;
     public static final int DIALOG_REGISTER         = 303;
 
@@ -96,8 +67,6 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
         }
 
         this.handle_intent(this.getIntent());
-
-        open_adapter = new ArrayAdapter<Level>(SDLActivity.mSingleton, android.R.layout.select_dialog_item);
     }
 
     public static void message(final String s, final int longd) {
@@ -117,38 +86,22 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
 
     public static void open_dialog(final int num) {
         SDLActivity.mSingleton.runOnUiThread(() -> {
-            try {SDLActivity.mSingleton.removeDialog(DIALOG_OPEN);} catch(Exception ignored){}
             SDLActivity.mSingleton.showDialog(num);
         });
     }
 
-    private List<Dialog> open_dialogs = new ArrayList<Dialog>();
-
-    public static void confirm(final String text, final String button1, final int action1, final long action1_data, final String button2, final int action2, final long action2_data, final String button3, final int action3, final long action3_data, final boolean dna_sandbox) {
-        SDLActivity.mSingleton.runOnUiThread(() -> new ConfirmDialog()
-            .set_listener(option -> {
-                if (option == ConfirmDialog.OPTION_YES)
-                    PrincipiaBackend.addActionAsInt(action1, action1_data);
-                else if (option == ConfirmDialog.OPTION_NO)
-                    PrincipiaBackend.addActionAsInt(action2, action2_data);
-                else if (option == ConfirmDialog.OPTION_3)
-                    PrincipiaBackend.addActionAsInt(action3, action3_data);
-            })
-            .run(text, button1, button2, button3, dna_sandbox));
+    public static void open_text_edit(final String text) {
+        TextEditDialog.run(text);
     }
+
+    private List<Dialog> open_dialogs = new ArrayList<Dialog>();
 
     @Override
     protected Dialog onCreateDialog(int num) {
         Dialog d = null;
 
         switch (num) {
-
-        case DIALOG_OPEN:               d = (new OpenDialog()).get_dialog(); break;
-        case DIALOG_LEVEL_PROPERTIES:   d = LevelDialog.get_dialog(); break;
-        case DIALOG_PROMPT_SETTINGS:    d = PromptSettingsDialog.get_dialog(); break;
         case DIALOG_LUASCRIPT:          d = ScriptDialog.get_dialog(); break;
-
-        case DIALOG_PUBLISH:            d = PublishDialog.get_dialog(); break;
         case DIALOG_LOGIN:              d = LoginDialog.get_dialog(); break;
         case DIALOG_REGISTER:           d = RegisterDialog.get_dialog(); break;
 
@@ -187,58 +140,17 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
         return d;
     }
 
-    public static ArrayAdapter<Level> open_adapter;
-
     @Override
-    public void onCreateContextMenu(ContextMenu menu, View v,
-              ContextMenuInfo menuInfo) {
-        super.onCreateContextMenu(menu, v, menuInfo);
-        if (v == OpenDialog.lv) {
-            AdapterContextMenuInfo aInfo = (AdapterContextMenuInfo) menuInfo;
-
-            final Level level = open_adapter.getItem(aInfo.position);
-
-            menu.setHeaderTitle("Options for " + level.get_name());
-            menu.add(1, 1, 1, "Delete")
-                .setOnMenuItemClickListener(item -> {
-                    new ConfirmDialog()
-                    .set_listener(option -> {
-                        if (option == ConfirmDialog.OPTION_YES) {
-                            PrincipiaBackend.addActionAsTriple(ACTION_DELETE_LEVEL, level.get_level_type(), level.get_id(), level.get_save_id());
-                            open_adapter.remove(level);
-                        }
-                    })
-                    .run("Are you sure you want to delete this level?");
-
-                    return false;
-                });
-        }
-
-        /* For the details option:
-         * Level ID
-         * Level name
-         * Date modified
-         */
-    }
-
-    @Override
-    public void onPrepareDialog(int d, Dialog dialog, Bundle bundle)
-    {
+    public void onPrepareDialog(int d, Dialog dialog, Bundle bundle) {
         switch (d) {
-            case DIALOG_LEVEL_PROPERTIES:   LevelDialog.prepare(dialog); break;
-            case DIALOG_PROMPT_SETTINGS:    PromptSettingsDialog.prepare(dialog); break;
             case DIALOG_LUASCRIPT:          ScriptDialog.prepare(dialog); break;
-            case DIALOG_PUBLISH:            PublishDialog.prepare(dialog); break;
             case DIALOG_LOGIN:              LoginDialog.prepare(dialog); break;
         }
 
         /* Dialogs that need a separate onShowListener */
         switch (d) {
-            case DIALOG_PUBLISH:
             case DIALOG_LOGIN:
             case DIALOG_REGISTER:
-            case DIALOG_PROMPT_SETTINGS:
-            case DIALOG_OPEN:
                 break;
 
             default: dialog.setOnShowListener(this); break;
@@ -252,8 +164,7 @@ public class PrincipiaActivity extends SDLActivity implements View.OnSystemUiVis
         //dialog.setOnCancelListener(this);
     }
 
-    public void onDismiss(DialogInterface dialog)
-    {
+    public void onDismiss(DialogInterface dialog) {
         Log.v("Principia", "dialog onDismiss called");
         open_dialogs.remove(dialog);
         num_dialogs --;
