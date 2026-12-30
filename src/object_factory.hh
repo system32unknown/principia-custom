@@ -235,6 +235,7 @@ enum {
     O_LADDER_STEP           = 224,
     O_MINI_SPIKEBOT         = 225,
     O_RACK                  = 226,
+    O_PLASTIC_BALL          = 227,
 
     MAX_OF_ID,
 };
